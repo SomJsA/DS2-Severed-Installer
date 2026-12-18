@@ -25,6 +25,12 @@ DLC 存档需要 DLC 及运行组件；停用、卸载或回到原版后，请�
 
 本版验证见 [2026.11.28.26 验收范围](installer/VALIDATION-2026.11.28.26.md)。聚能枪等实机验证见 [2026.11.26.25 验收范围](installer/VALIDATION-2026.11.26.25.md)。
 
+### 如何获得 [Severed.marker](https://mega.nz/file/syYigRDJ#jcF6C03qP9rzYCMkRP278FNWK2PnV4S6rJQRIX6WKVM)
+
+1. 从 [MEGA 下载](https://mega.nz/file/syYigRDJ#jcF6C03qP9rzYCMkRP278FNWK2PnV4S6rJQRIX6WKVM) 或 [Google Drive 下载](https://drive.google.com/file/d/1kuxPOIrQsqK_J31SL2PbiRbvNpCRCndL/view?usp=sharing) 获取 `Severed.marker`，也可以复用之前安装时的文件。
+2. 保持文件名为 `Severed.marker`，将它放在 `DS2SeveredOneClick.exe` 旁边，或在安装器中选择它。
+3. 安装后打开 Dead Space 2 的“新游戏”，选择 Severed。
+
 ## English
 
 The installer bundles MarkerPatch 3.3.1. Use **Custom** on its card to import a release-format ZIP or restore the bundled build. Recognized Tieba β0.1 and β0.11 installations can be upgraded in place. Update notices show a short summary and link to the full release notes.
@@ -33,7 +39,7 @@ A bilingual installer for Steam and EA: Simplified Chinese localization, origina
 
 ### How to get `Severed.marker`
 
-1. Download [`Severed.marker` from MEGA](https://mega.nz/file/syYigRDJ#jcF6C03qP9rzYCMkRP278FNWK2PnV4S6rJQRIX6WKVM), or reuse the file from an earlier install.
+1. Download [`Severed.marker` from MEGA](https://mega.nz/file/syYigRDJ#jcF6C03qP9rzYCMkRP278FNWK2PnV4S6rJQRIX6WKVM) or [Google Drive](https://drive.google.com/file/d/1kuxPOIrQsqK_J31SL2PbiRbvNpCRCndL/view?usp=sharing), or reuse the file from an earlier install.
 2. Keep the filename `Severed.marker` and place it next to `DS2SeveredOneClick.exe`, or select it in the installer's DLC package field.
 3. After installing, open **New Game** in Dead Space 2 and select **Severed**.
 
