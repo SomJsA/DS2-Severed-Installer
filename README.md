@@ -58,3 +58,7 @@ Source excludes game data, private fonts/art, saved games and compiled dependenc
 simgroup 异版简单修复和整合：SomJs。超级校对：lxyun_2（腹黑小喵）、MisakaCharlotte（是的呀啊）。提供部分 Token：天雷本雷。AI 参与 / AI participated.
 
 [交流群 339639634](https://qm.qq.com/q/AsZY1d8WxG) · [死亡空间贴吧](https://tieba.baidu.com/f?kw=%E6%AD%BB%E4%BA%A1%E7%A9%BA%E9%97%B4&fr=personalize_page)
+
+## Related Android and iOS port
+
+This installer is intended for use with your own official Dead Space 2 PC copy. The mobile port and its Android/iOS launch instructions are maintained in [DeadSpace2-PC2ARM64](https://github.com/SomJsA/DeadSpace2-PC2ARM64).
