@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 internal static class ProductInfo
 {
-    public const string ReleaseVersion = "2026.11.28.26";
+    public const string ReleaseVersion = "2026.12.30.29";
     public static string GroupTitle { get { return L.T("死亡空间贴吧汉化组移植&汉化"); } }
     public static string Contact { get { return L.T("交流群339639634 && 死亡空间贴吧"); } }
     public const string GroupUrl = "https://qm.qq.com/q/AsZY1d8WxG";
@@ -37,9 +37,10 @@ internal static class ProductInfo
     {
         get { return Heading+"\r\n\r\n"+L.T("使用提示")+"\r\n"+
             L.T("本程序未签名，包含游戏插件，可能被安全软件提示风险。如检测到具体威胁，请先停止运行并核对来源。")+
-            "\r\n\r\n"+Credits+"\r\n\r\n"+Links; }
+            "\r\n\r\n"+SupportNotice+"\r\n\r\n"+Credits+"\r\n\r\n"+Links; }
     }
-    public static string Details { get { return Heading+"\r\n\r\n"+Credits+"\r\n\r\n"+Links+"\r\n\r\n"+SaveCompatibility; } }
+    public static string SupportNotice { get { return L.T("遇到安装或运行问题，请反馈诊断日志，也可以先退回上一版。语言适配问题请携带原版语言数据或语言包联系发布者。") + "\r\n" + OwnReleasesPage; } }
+    public static string Details { get { return Heading+"\r\n\r\n"+SupportNotice+"\r\n\r\n"+Credits+"\r\n\r\n"+Links+"\r\n\r\n"+SaveCompatibility; } }
     public static Image LoadImage(string name)
     {
         using(Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
@@ -78,6 +79,8 @@ internal static class ProductInfo
             "2026.11.3.12 — " + L.T("安装 MarkerPatch 或 DLC 前检查必需的 x86 运行库；保留安装诊断报告。") + "\r\n" +
             "2026.11.26.22 — " + L.T("适配低分辨率与高缩放：大图自动切换为小图标或文字卡片，必要时等比缩放。") + "\r\n" +
             "2026.11.26.23 — " + L.T("区分安装器与 MarkerPatch 的更新通知；安装记录不再按日期标为旧版。") + "\r\n" +
+            "2026.12.30.29 — " + L.T("新增安装前语言槽说明；遇到问题可反馈或退回上一版，语言适配请携带数据联系发布者。") + "\r\n" +
+            "2026.12.29.28 — " + L.T("新增 Steam/EA 游戏语言资源检测，并在发现未知 DAT2/3 时阻止覆盖。") + "\r\n" +
             "2026.11.28.26 — " + L.T("新增自定义 MarkerPatch ZIP 导入，支持两种旧贴吧汉化升级，并精简双语更新提示。") + "\r\n" +
             "2026.11.26.25 — " + L.T("随包 MarkerPatch 3.3.1，修复 DLC 聚能枪站立蓄力和部分弹窗“确定”的字间空格。") + "\r\n" +
             L.T("支持更改安装、保存设置、根目录管理器与更新检查。"); }
