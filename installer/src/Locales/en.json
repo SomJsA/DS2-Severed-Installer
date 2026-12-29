@@ -664,5 +664,14 @@
   "请先安装或修复本工具管理的 MarkerPatch，再切换版本。": "Install or repair a managed copy of MarkerPatch before switching builds.",
   "可导入版本 ": "Available build ",
   "下载 ZIP 后可在 MarkerPatch 卡片的「自定义」中试用。": "Download the ZIP and try it from Custom on the MarkerPatch card.",
-  "新增自定义 MarkerPatch ZIP 导入，支持两种旧贴吧汉化升级，并精简双语更新提示。": "Import custom MarkerPatch ZIPs, upgrade two legacy Tieba localizations, and show shorter bilingual update notices."
+  "调整游戏内中文确认弹窗的鼠标按钮宽度和间距。": "Adjust mouse button widths and spacing in Chinese confirmation dialogs.",
+  "新增自定义 MarkerPatch ZIP 导入，支持两种旧贴吧汉化升级，并精简双语更新提示。": "Import custom MarkerPatch ZIPs, upgrade two legacy Tieba localizations, and show shorter bilingual update notices.",
+  "未选择简体中文汉化。": "Simplified Chinese localization was not selected.",
+  "你是否打算使用英文游玩？": "Do you plan to play in English?",
+  "检测到的游戏语言": "Detected game languages",
+  "Severed DLC 会占用原本的英语语言槽。以下语言数据位将被占用": "Severed DLC will use the original English language slot. These language data slots will be occupied",
+  "请选择你的游玩语言。确认后，DLC 会重新安装到原本的英语槽，以确保英文游玩。取消将保持原文件不变。": "Choose your play language. After confirmation, the DLC will be installed into the original English slot for English gameplay. Cancel leaves the original files unchanged.",
+  "确认 DLC 游玩语言": "Confirm DLC play language",
+  "当前随包 Severed 数据只有英文版本。若你需要其他语言适配，可以联系发布者并提供对应的语言数据或语言包。": "The bundled Severed data is currently English-only. For another language adaptation, contact the publisher and provide the corresponding language data or language package.",
+  "遇到安装或运行问题，请反馈诊断日志，也可以先退回上一版。语言适配问题请携带原版语言数据或语言包联系发布者。": "If installation or runtime problems occur, report the diagnostic log or return to the previous version. For language adaptation issues, contact the publisher with the original language data or language package."
 }

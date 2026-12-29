@@ -15,9 +15,9 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Dead Space 2 Severed 一站式补丁")]
 [assembly: AssemblyDescription("DLC data loader, optional workbook-based Chinese patch, and MarkerPatch installer")]
 [assembly: AssemblyProduct("DS2SeveredOneClick")]
-[assembly: AssemblyVersion("2026.11.28.26")]
-[assembly: AssemblyFileVersion("2026.11.28.26")]
-[assembly: AssemblyInformationalVersion("2026.11.28.26")]
+[assembly: AssemblyVersion("2026.12.30.29")]
+[assembly: AssemblyFileVersion("2026.12.30.29")]
+[assembly: AssemblyInformationalVersion("2026.12.30.29")]
 
 internal sealed class InstallOptions
 {
@@ -172,6 +172,7 @@ internal sealed partial class InstallerForm : Form
     private readonly SkinButton chineseLanguageButton = new SkinButton();
     private readonly SkinButton englishLanguageButton = new SkinButton();
     private Label selectionHint;
+    private readonly Label gameLanguageStatus = new Label();
     private Label subtitleUnit;
     private readonly Button closeButton = new Button();
     private readonly Label statusLabel = new Label();
@@ -211,6 +212,8 @@ internal sealed partial class InstallerForm : Form
         gameBox.Location = new Point(26,436); gameBox.Size = new Size(658,28); gameBox.BorderStyle = BorderStyle.FixedSingle;
         gameBox.BackColor = Color.FromArgb(20,32,42); gameBox.ForeColor = Color.FromArgb(211,227,235);
         gameBox.Text = InstallerEngine.FindGameDir() ?? ""; Controls.Add(gameBox);
+        gameLanguageStatus.AutoSize=false; gameLanguageStatus.Location=new Point(26,396); gameLanguageStatus.Size=new Size(650,18); gameLanguageStatus.ForeColor=Color.FromArgb(145,177,192); gameLanguageStatus.Font=new Font("Microsoft YaHei UI",8.5F); Controls.Add(gameLanguageStatus);
+        RefreshGameLanguageReport();
         var detect = MakeButton(L.T("自动识别"),700,432,94,34,false); detect.Click += (sender,e)=>AutoDetectGame(); Controls.Add(detect);pathEditors.Add(detect);
         var browse = MakeButton(L.T("浏览"),806,432,88,34,false); browse.Click += (sender,e)=>BrowseGame(); Controls.Add(browse);pathEditors.Add(browse);
         AddLabel(this,L.T("Severed.marker 路径"),8.5F,FontStyle.Regular,26,477,Color.FromArgb(132,157,171));
@@ -314,6 +317,7 @@ internal sealed partial class InstallerForm : Form
     {
         if(string.IsNullOrWhiteSpace(dlcPathBox.Text)||!System.IO.File.Exists(dlcPathBox.Text))
             dlcPathBox.Text=GameLocations.FindPackage(AppDomain.CurrentDomain.BaseDirectory,gameBox.Text);
+        RefreshGameLanguageReport();
         RefreshInstalledState();
     }
     private void ShowLog()
@@ -348,6 +352,14 @@ internal sealed partial class InstallerForm : Form
         box.Location = location;
         box.AutoSize = true;
         box.Checked = value;
+    }
+
+    private GameLanguageReport RefreshGameLanguageReport()
+    {
+        GameLanguageReport report=GameLanguageDiscovery.Scan(gameBox.Text.Trim());
+        gameLanguageStatus.Text=report.Summary;
+        gameLanguageStatus.ForeColor=report.UnknownDat2Or3?Color.FromArgb(255,180,140):Color.FromArgb(145,177,192);
+        return report;
     }
 
     private void BrowseGame()
@@ -427,6 +439,24 @@ internal sealed partial class InstallerForm : Form
     private void RunInstall()
     {
         if (PreviewOnly) { MessageBox.Show(this,L.T("界面预览，不执行安装。"),L.T("预览")); return; }
+        GameLanguageReport languageReport=RefreshGameLanguageReport();
+        if (languageReport.UnknownDat2Or3)
+        {
+            MessageBox.Show(this,L.T("检测到未由本安装器管理的 DS2DAT2/3 文件。它们可能来自其他语言包或旧 DLC，安装已停止。请先验证游戏完整性，或完成原安装的恢复后再试。"),L.T("语言资源冲突"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            return;
+        }
+        if (dlcBox.Checked && !chineseBox.Checked)
+        {
+            string languages=languageReport.Languages.Count==0?"en":string.Join(", ",languageReport.Languages);
+            string occupied=languages;
+            string message=L.T("未选择简体中文汉化。")+"\r\n"+
+                L.T("你是否打算使用英文游玩？")+"\r\n\r\n"+
+                L.T("检测到的游戏语言")+"（"+languageReport.SourceKind+"）: "+languages+"\r\n"+
+                L.T("Severed DLC 会占用原本的英语语言槽。以下语言数据位将被占用")+": "+occupied+"\r\n\r\n"+
+                L.T("请选择你的游玩语言。确认后，DLC 会重新安装到原本的英语槽，以确保英文游玩。取消将保持原文件不变。")+"\r\n\r\n"+
+                L.T("当前随包 Severed 数据只有英文版本。若你需要其他语言适配，可以联系发布者并提供对应的语言数据或语言包。");
+            if (MessageBox.Show(this,message,L.T("确认 DLC 游玩语言"),MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
+        }
         if (MessageBox.Show(this, MaintenanceConfirmationText(),
             L.T("确认安装"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
         {
@@ -461,6 +491,7 @@ internal sealed partial class InstallerForm : Form
         catch (Exception ex)
         {
             AppendLog(L.T("安装失败：") + ex.Message);
+            AppendLog(ProductInfo.SupportNotice);
             progressBar.Style = ProgressBarStyle.Continuous;
             progressBar.Value = 0;
             MessageBox.Show(this, InstallerEngine.MaintenanceFailure(ex) + InstallerEngine.DiagnosticReportText, L.T("安装失败"), MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -496,6 +527,7 @@ internal sealed partial class InstallerForm : Form
         {
             string message = UninstallSupport.FailureMessage(ex);
             AppendLog(message);
+            AppendLog(ProductInfo.SupportNotice);
             progressBar.Style = ProgressBarStyle.Continuous;
             progressBar.Value = 0;
             MessageBox.Show(this, message, L.T("卸载未完成"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -512,13 +544,13 @@ internal static partial class InstallerEngine
     private const string OriginalDat0Sha =
         "fd7d1bdbb5ec6b92324cd877465a029942c78396468695b4551068f4c3562e23";
     private const string PatchedDat0Sha =
-        "3442897e7743c031b0bcc02c7b3ec18d89d46cefaa83fb11e7d3e4332a531af8";
+        "21559587edb6c1684ed2c2c127a8942bf398a80c12e7bc1cb68213b54c4dacd7";
     private const string OriginalDat2Sha =
         "81a145da647660d34a6fcb15ea3a8709c74855cf1beef23fc668a3ae42eb6ea0";
     private const string ChineseDat2Sha =
         "964725c2a6f93f6e46d5047ae4a27e99f685e7dd4c7660de4c59c65e69669a5b";
     private const string ChineseAssetsSha =
-        "264070f7992265d4ec801fa06adc62f790eab534baa0cf8f025520efd9cbb6b1";
+        "6ce4856c104edff49644ebc8cd17e9cb69e197765fa9d7c7ec7f290ed5067b74";
     private const string MarkerDllSha =
         "d37df6d429c6c1671d93b1b84c03c2eb516957de735ee3abb4d3d93200b34745";
     private const string PreviousMarkerDllSha = "30af0b5ccf50a34d9303d99c04d899c6f6368e522f509ca9d077586542622b55";
@@ -536,7 +568,7 @@ internal static partial class InstallerEngine
     private static readonly string RuntimeConfig = Path.Combine("plugins", "SeveredRuntimeFixes.ini");
     private const string MarkerSha =
         "becb3529597bb84d8eb216a5d4ded7efd0191ea4493a24e7ec956078947de097";
-    private const long ChineseAssetsBytes = 21703669;
+    private const long ChineseAssetsBytes = 21705000;
     private const long ChineseDat2Bytes = 3187759104;
     private const long PatchedDat0Bytes = 2200768512;
     private const int BigArchiveAlign = 0x800;
@@ -927,7 +959,7 @@ internal static partial class InstallerEngine
         string text = Path.Combine(root, "D22D5B5A.str");
         string titleUi = Path.Combine(root, "Frontend.title.str");
         string titleToc = Path.Combine(root, "Frontend.title.toc");
-        if(Sha256(titleUi)!="009e420c33771ff3694c22b0f0317a30c0f46472452b2adc50a9e9c87252442c" ||
+        if(Sha256(titleUi)!="4327033c643c551b9a0850792c3137e0090b414d8615c3e148222906b1999cdd" ||
            Sha256(titleToc)!="29a17fc868d38d198aecdaf7759bca847dc967b822a7a564491f633a77023db2")
             throw new InvalidDataException(L.T("内置标题字体界面资源校验失败。"));
         if (Sha256(font) != "d5c09c975a48fa130dfab5fb3c7e49a8591c45dce5a188f13b585adf36743c78" ||
@@ -1628,3 +1660,6 @@ internal static partial class InstallerEngine
         }
     }
 }
+
+
+
