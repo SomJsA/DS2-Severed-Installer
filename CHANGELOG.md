@@ -1,3 +1,18 @@
+# 2026.12.30.31 — 升级、语言归档与恢复 / Upgrade, language archives, and recovery
+
+- 在界面和命令行共用 DAT2/3 保护。更改安装和卸载会校验原始备份，安装结果未通过校验时会回滚。
+- 读取本体 DAT0 实际语言表。英文 DLC 保留本体语言设置，只装 MarkerPatch 时保留原语言归档。
+- 修齐已发布版本的汉化构建配置和文件校验参考。遇到问题可反馈诊断报告，语言适配可携带数据或语言包联系发布者。
+
+- The graphical and command-line installers share DAT2/3 ownership checks. Upgrade and uninstall validate original backups, and a failed output check rolls back the operation.
+- The language notice reads the base-game DAT0 language table. Installing English Severed preserves the base-game language settings. A MarkerPatch-only install preserves existing language archives.
+- The build pins and output references match the published Chinese resources. Report issues with the diagnostic report. Contact the publisher with language data or a language pack for language adaptation.
+
+# 2026.12.30.29 — 安装前语言提示 / Language notice before installation
+
+- 安装英文 Severed 前显示提示，并在更新说明中提供问题反馈与语言适配指引。
+- The English Severed installation shows a language notice. The release notes provide feedback and language adaptation guidance.
+
 # 2026.11.28.26 — 自定义 MarkerPatch 与旧贴吧汉化升级
 
 - MarkerPatch 卡片可导入发布 ZIP、恢复随包版、打开 INI。更新提示显示中英文摘要。

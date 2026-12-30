@@ -28,7 +28,6 @@ internal sealed class InstallAudit
     readonly Stopwatch elapsed=Stopwatch.StartNew();
     readonly HashSet<string> observed=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     bool finished;
-    internal bool AfterCaptured;
     internal bool GamePhaseEntered;
     internal bool WasCancelled;
     internal Dictionary<string,AuditDigest> After;
@@ -114,8 +113,22 @@ internal sealed class InstallAudit
             try{if(new FileInfo(source).Length<=512*1024)File.Copy(source,Path.Combine(Folder,phase+"-"+name.Replace('\\','_').Replace('/','_')),false);}
             catch(Exception e){Problems.Add("capture config "+name+": "+e.Message);}
         }
-        if(phase=="after"){After=rows;AfterCaptured=true;}return rows;
+        if(phase=="after")After=rows;
+        return rows;
     }
+    internal void CaptureLanguage(string phase, string game)
+    {
+        GameLanguageReport language = GameLanguageDiscovery.Scan(game);
+        Save("languages-" + phase + ".json", new
+        {
+            platform = language.SourceKind,
+            base_table = language.HasLanguageTable ? "DS2DAT0.DAT / text/localetable.txt" : null,
+            text = language.TextLanguages,
+            voice = language.VoiceLanguages,
+            movie_openers = language.MovieLanguages
+        });
+    }
+
     internal void CapturePackage(string path)
     {
         Write("INPUT_PACKAGE "+path);var row=Digest(path,(count,total)=>Write("HASH_PROGRESS input Severed.marker "+count+"/"+total));Save("input-package.json",new { path=path,digest=row });
@@ -138,7 +151,7 @@ internal sealed class InstallAudit
             checks.Add(new { path=name,expected_reference=role,expected=expected,actual=found?actual:null,status=match?"MATCH":"MISMATCH_OR_UNREADABLE" });
             Write("VERIFY "+name+" expected="+role+" "+(match?"MATCH":"FAILED"));if(!match)failures.Add(name);
         };
-        if(value("chinese")=="True")check("DS2DAT0.DAT","dat0.chinese.release25");
+        if(value("chinese")=="True")check("DS2DAT0.DAT","dat0.chinese.popup27");
         if((options.Chinese||options.Dlc)&&!options.IgnoreCompatibilityErrors)foreach(string name in new[]{"DS2DAT1.DAT","DS2DAT6.DAT","DS2DAT7.DAT","DS2DAT8.DAT","DS2DAT9.DAT"})check(name,"base."+name);
         if(value("marker_patch")=="True")
         {
@@ -181,6 +194,7 @@ internal sealed class InstallAudit
         WasCancelled=error is OperationCanceledException;
         Save("failure.json",new { type=error.GetType().FullName,message=error.Message,hresult=error.HResult,exception=error.ToString() });
         Write("OPERATION_FAILED "+error);Problems.Add(error.GetType().Name+": "+error.Message);
+        Write(ProductInfo.SupportNotice);
     }
     internal void Complete(bool success)
     {
@@ -203,6 +217,13 @@ internal sealed class InstallAudit
 }
 internal static partial class InstallerEngine
 {
+    private static string FindSelectedDlcPackage(string game, InstallOptions options, string remembered)
+    {
+        if (!string.IsNullOrWhiteSpace(options.DlcArchivePath)) return options.DlcArchivePath;
+        if (File.Exists(remembered)) return remembered;
+        return GameLocations.FindPackage(AppDomain.CurrentDomain.BaseDirectory, game);
+    }
+
     internal static string DiagnosticReportText { get {return string.IsNullOrEmpty(InstallAudit.LastReport)?"":"\r\n\r\n"+L.T("诊断报告：")+InstallAudit.LastReport;} }
     public static void ApplySelection(string gamePath,InstallOptions options,Action<string> log)
     {
@@ -210,21 +231,36 @@ internal static partial class InstallerEngine
         try
         {
             audit=new InstallAudit(gamePath,options,log);game=ValidateGame(gamePath);EnsureGameStopped();
+            audit.CaptureLanguage("before", game);
+            if (options.Dlc)
+            {
+                CheckSeveredLanguage(game);
+                CheckEpisodeDestination(game);
+                CheckIconsDestination(game);
+            }
             RuntimePrerequisite.Ensure(options,audit);
             audit.Capture("before",game,ManagedPaths(game));
             if(options.Dlc)
             {
-                string package=string.IsNullOrWhiteSpace(options.DlcArchivePath)?GameLocations.FindPackage(AppDomain.CurrentDomain.BaseDirectory,game):options.DlcArchivePath;
+                string package=FindSelectedDlcPackage(game,options,StateValue(game,"dlc_package_path"));
                 if(!string.IsNullOrEmpty(package))audit.CapturePackage(package);
             }
-            entered=true;audit.GamePhaseEntered=true;ApplySelectionCore(game,options,audit.Write);audit.Capture("after",game,ManagedPaths(game));audit.Verify(game,options);success=true;
+            entered=true;
+            audit.GamePhaseEntered=true;
+            ApplySelectionCore(game,options,audit.Write,() =>
+            {
+                audit.CaptureLanguage("after",game);
+                audit.Capture("after",game,ManagedPaths(game));
+                audit.Verify(game,options);
+            });
+            success=true;
         }
         catch(Exception error)
         {
             if(audit!=null)
             {
                 try{audit.Failure(error);}catch{}
-                if(entered&&!audit.AfterCaptured&&game!=null)try{audit.Capture("after-failure",game,ManagedPaths(game));}catch(Exception capture){audit.Problems.Add("after-failure snapshot: "+capture);}
+                if(entered&&game!=null)try{audit.Capture("after-failure",game,ManagedPaths(game));}catch(Exception capture){audit.Problems.Add("after-failure snapshot: "+capture);}
             }
             throw;
         }

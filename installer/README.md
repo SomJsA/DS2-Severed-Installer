@@ -42,10 +42,22 @@ https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
 https://aka.ms/vc14/vc_redist.x86.exe
 
 使用 / Usage
-完整解压，运行DS2SeveredOneClick.exe，自动识别或选择游戏目录；两个平台均找到时选择对应版本。按需要选择组件，DLC继续使用已有Severed.marker。顺序仍为MarkerPatch→原始DLC→汉化。只装DLC保持英文/启动器语言，仅安装需要的最小运行组件。
-Extract fully, select the intended game installation and components, and reuse Severed.marker. Order remains MarkerPatch, original DLC, then optional Chinese. DLC without Chinese keeps English/launcher language and minimal dependencies.
+完整解压后运行 DS2SeveredOneClick.exe，选择游戏目录与需要的组件。继续使用已有 Severed.marker。安装顺序为 MarkerPatch、原始英文 DLC、可选汉化。只装英文 DLC 时保留本体语言设置。界面列出归档中的本体文字、语音语言，以及已找到的开场影片样本。
+Extract fully, select the intended game installation and components, and reuse Severed.marker. The installer applies MarkerPatch, the original English DLC, and optional Chinese localization in that order. An English DLC installation preserves the base-game language settings. The language notice reports table entries for base-game text and voice plus the opening video files found on disk.
 
 升级已识别的 β0.1 或 β0.11 汉化时，勾选「简体中文汉化」即可。首次接管时保留安装前的 DAT0 备份，卸载会恢复这份备份。若安装器检测到旧安装的 MarkerPatch 加载器已被替换，勾选 MarkerPatch 或 DLC 后可以确认备份旧 DLL 并用随包版本覆盖。命令行对应 `--replace-marker-loader`。
+
+### 游戏语言与 DS2ARM
+
+Severed 使用 DS2DAT2.DAT，存档图标使用 DS2DAT3.DAT。Steam 俄语包也可能使用这两个文件名。遇到来源未知的同名档案、与记录不一致的受管档案，或缺失及损坏的原始备份时，安装器会中止对应的文件操作。请保留现有文件、备份和诊断报告。需要降级时，先用当前安装器卸载并确认还原。需要适配其他语言时，可携带对应语言数据或语言包联系发布者。
+
+DS2ARM 读取移植端支持的游戏数据与 Addons。完整导入 PC 游戏目录时，使用移植端的文件夹或 Wi-Fi 导入功能。单独准备 Addons 时，按其要求选择 DAT 和 MarkerPatch.ini。Windows 的 EXE、DLL、ASI 和备份由 PC 端安装器维护。若底包已有独立语言包的 DAT2 或 DAT3，请先保留该底包并核对归档来源，再叠加 Severed。Addons 优先读取同名文件，可能遮住原语言归档。
+
+### Game languages and DS2ARM
+
+Severed uses DS2DAT2.DAT and the save icons use DS2DAT3.DAT. A Steam Russian language pack may use the same filenames. Installation or removal stops when the archives it needs have unknown ownership, differ from the installation record, or have missing or changed original backups. Keep the current files, backups, and diagnostic report. Before downgrading, uninstall with the current installer and check that the files have been restored. For additional language support, contact the publisher with the corresponding language data or a language pack.
+
+Use DS2ARM’s folder or Wi-Fi import for a complete PC game folder. For a separate Addons layer, select the DAT files and MarkerPatch.ini supported by the port. The Windows installer manages EXE, DLL, ASI, and backup files on PC. Check the provenance of any base DAT2 or DAT3 before applying the Severed overlay. An Addons file takes precedence over a base file of the same name.
 
 To upgrade from a recognized β0.1 or β0.11 localization, select Simplified Chinese. The installer keeps a verified pre-installation DAT0 backup for uninstall. If the loader from a previous installation was replaced, selecting MarkerPatch or the DLC lets you confirm backing up that DLL and installing the bundled loader. Use `--replace-marker-loader` for the command-line equivalent.
 

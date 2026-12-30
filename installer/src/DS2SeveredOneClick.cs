@@ -15,9 +15,9 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Dead Space 2 Severed 一站式补丁")]
 [assembly: AssemblyDescription("DLC data loader, optional workbook-based Chinese patch, and MarkerPatch installer")]
 [assembly: AssemblyProduct("DS2SeveredOneClick")]
-[assembly: AssemblyVersion("2026.12.30.29")]
-[assembly: AssemblyFileVersion("2026.12.30.29")]
-[assembly: AssemblyInformationalVersion("2026.12.30.29")]
+[assembly: AssemblyVersion(ProductInfo.ReleaseVersion)]
+[assembly: AssemblyFileVersion(ProductInfo.ReleaseVersion)]
+[assembly: AssemblyInformationalVersion(ProductInfo.ReleaseVersion)]
 
 internal sealed class InstallOptions
 {
@@ -150,7 +150,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            if (logPath != null) File.AppendAllText(logPath, "ERROR: " + ex + Environment.NewLine + UninstallSupport.FailureMessage(ex) + Environment.NewLine, Encoding.UTF8);
+            if (logPath != null) File.AppendAllText(logPath, "ERROR: " + ex + Environment.NewLine + UninstallSupport.FailureMessage(ex) + Environment.NewLine + ProductInfo.SupportNotice + Environment.NewLine, Encoding.UTF8);
             return 1;
         }
     }
@@ -206,14 +206,14 @@ internal sealed partial class InstallerForm : Form
         ConfigureLanguageButton(chineseLanguageButton,"中文",586,66,"zh-CN");
         ConfigureLanguageButton(englishLanguageButton,"English",660,85,"en");
         ConfigureChoice(markerBox,"MarkerPatch",L.T("功能改善与个性化"),"DS2_MARKER_LOGO",616,true);
-        ConfigureChoice(dlcBox,"Severed DLC",L.T("英文 / 启动器所选语言"),"DS2_DLC_POSTER",320,true);
+        ConfigureChoice(dlcBox,"Severed DLC",L.T("英文 DLC"),"DS2_DLC_POSTER",320,true);
         ConfigureChoice(chineseBox,L.T("简体中文汉化"),L.T("基础游戏 + Severed DLC"),"DS2_CHINESE_LOGO",24,true);
         AddLabel(this,L.T("游戏目录"),8.5F,FontStyle.Regular,26,413,Color.FromArgb(132,157,171));
         gameBox.Location = new Point(26,436); gameBox.Size = new Size(658,28); gameBox.BorderStyle = BorderStyle.FixedSingle;
         gameBox.BackColor = Color.FromArgb(20,32,42); gameBox.ForeColor = Color.FromArgb(211,227,235);
         gameBox.Text = InstallerEngine.FindGameDir() ?? ""; Controls.Add(gameBox);
         gameLanguageStatus.AutoSize=false; gameLanguageStatus.Location=new Point(26,396); gameLanguageStatus.Size=new Size(650,18); gameLanguageStatus.ForeColor=Color.FromArgb(145,177,192); gameLanguageStatus.Font=new Font("Microsoft YaHei UI",8.5F); Controls.Add(gameLanguageStatus);
-        RefreshGameLanguageReport();
+        gameBox.Leave += (sender,e) => RefreshGameLanguageReport();
         var detect = MakeButton(L.T("自动识别"),700,432,94,34,false); detect.Click += (sender,e)=>AutoDetectGame(); Controls.Add(detect);pathEditors.Add(detect);
         var browse = MakeButton(L.T("浏览"),806,432,88,34,false); browse.Click += (sender,e)=>BrowseGame(); Controls.Add(browse);pathEditors.Add(browse);
         AddLabel(this,L.T("Severed.marker 路径"),8.5F,FontStyle.Regular,26,477,Color.FromArgb(132,157,171));
@@ -269,6 +269,7 @@ internal sealed partial class InstallerForm : Form
         subtitleScaleBox.Left=LayoutX(L.IsEnglish?130:108);subtitleUnit.Left=LayoutX(L.IsEnglish?217:194);
         UpdateSelectionSummary();
         ApplyMaintenanceLanguage();
+        RefreshGameLanguageReport();
         ApplyAdaptiveLayout();
     }
     private SkinButton MakeButton(string text,int x,int y,int width,int height,bool primary)
@@ -283,7 +284,7 @@ internal sealed partial class InstallerForm : Form
     private void UpdateSelectionSummary()
     {
         markerSettingsButton.FlowGlow=markerBox.Checked;
-        dlcBox.Caption=chineseBox.Checked?L.T("随汉化补丁变为简体中文"):L.T("英文 / 启动器所选语言");dlcBox.Invalidate();
+        dlcBox.Caption=chineseBox.Checked?L.T("随汉化补丁变为简体中文"):L.T("英文 DLC");dlcBox.Invalidate();
         if(busy)return;
         int count=(markerBox.Checked?1:0)+(dlcBox.Checked?1:0)+(chineseBox.Checked?1:0);
         statusLabel.Text=count==0?L.T("请选择需要安装的内容"):L.T("已选择 ")+count+L.T(" 个组件");
@@ -358,7 +359,7 @@ internal sealed partial class InstallerForm : Form
     {
         GameLanguageReport report=GameLanguageDiscovery.Scan(gameBox.Text.Trim());
         gameLanguageStatus.Text=report.Summary;
-        gameLanguageStatus.ForeColor=report.UnknownDat2Or3?Color.FromArgb(255,180,140):Color.FromArgb(145,177,192);
+        gameLanguageStatus.ForeColor=report.ContainsRussian?Color.FromArgb(255,180,140):Color.FromArgb(145,177,192);
         return report;
     }
 
@@ -440,21 +441,17 @@ internal sealed partial class InstallerForm : Form
     {
         if (PreviewOnly) { MessageBox.Show(this,L.T("界面预览，不执行安装。"),L.T("预览")); return; }
         GameLanguageReport languageReport=RefreshGameLanguageReport();
-        if (languageReport.UnknownDat2Or3)
+        if (dlcBox.Checked && languageReport.ContainsRussian)
         {
-            MessageBox.Show(this,L.T("检测到未由本安装器管理的 DS2DAT2/3 文件。它们可能来自其他语言包或旧 DLC，安装已停止。请先验证游戏完整性，或完成原安装的恢复后再试。"),L.T("语言资源冲突"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,L.T("本体语言表含有俄语资源。此组合尚未验证，已停止安装 Severed。"),L.T("语言资源冲突"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
             return;
         }
         if (dlcBox.Checked && !chineseBox.Checked)
         {
-            string languages=languageReport.Languages.Count==0?"en":string.Join(", ",languageReport.Languages);
-            string occupied=languages;
-            string message=L.T("未选择简体中文汉化。")+"\r\n"+
-                L.T("你是否打算使用英文游玩？")+"\r\n\r\n"+
-                L.T("检测到的游戏语言")+"（"+languageReport.SourceKind+"）: "+languages+"\r\n"+
-                L.T("Severed DLC 会占用原本的英语语言槽。以下语言数据位将被占用")+": "+occupied+"\r\n\r\n"+
-                L.T("请选择你的游玩语言。确认后，DLC 会重新安装到原本的英语槽，以确保英文游玩。取消将保持原文件不变。")+"\r\n\r\n"+
-                L.T("当前随包 Severed 数据只有英文版本。若你需要其他语言适配，可以联系发布者并提供对应的语言数据或语言包。");
+            string message=languageReport.Summary+"\r\n"+
+                L.T("开场影片样本")+" "+GameLanguageReport.Format(languageReport.MovieLanguages)+"\r\n\r\n"+
+                L.T("本次安装英文 Severed，使用 DS2DAT2.DAT，存档图标使用 DS2DAT3.DAT。安装器保留本体的语言设置，发现同名的其他语言归档时会停止安装。")+"\r\n\r\n"+
+                L.T("其他语言适配可携带语言数据或语言包联系发布者。是否继续安装英文 DLC？");
             if (MessageBox.Show(this,message,L.T("确认 DLC 游玩语言"),MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
         }
         if (MessageBox.Show(this, MaintenanceConfirmationText(),
@@ -633,6 +630,13 @@ internal static partial class InstallerEngine
         if(options.MarkerValues.Keys.Any(key=>MarkerCatalog.Find(key)==null)) throw new InvalidDataException(L.T("MarkerPatch 功能项无效。"));
         string game = ValidateGame(gamePath);
         EnsureGameStopped();
+        string episodeBackupHash = null, iconsBackupHash = null;
+        if (options.Dlc)
+        {
+            CheckSeveredLanguage(game);
+            episodeBackupHash = CheckEpisodeDestination(game);
+            iconsBackupHash = CheckIconsDestination(game);
+        }
         if (options.Chinese || options.Dlc)
         {
             log(L.T("校验基础游戏 DAT..."));
@@ -698,7 +702,7 @@ internal static partial class InstallerEngine
             if (options.Dlc)
             {
                 log(L.T("步骤 2/3：安装原始英文 DLC..."));
-                InstallDlc(game, dlcArchive, temp, sevenZip, package, log, undo, !wasManagedDat2, !options.Chinese);
+                InstallDlc(game, dlcArchive, temp, sevenZip, package, log, undo, !wasManagedDat2, !options.Chinese, episodeBackupHash);
             }
             if (options.Dlc)
             {
@@ -706,7 +710,12 @@ internal static partial class InstallerEngine
                     game, Path.Combine("plugins", "SeveredPC.asi"),
                     ReadResource("DS2_SEVERED_ASI"), SeveredAsiSha, undo, log);
                 InstallBugPlugins(game,undo,log);
-                if (iconArchive != null) { InstallOwnedBytes(game, SaveIconsArchive, File.ReadAllBytes(iconArchive), SaveIconsSha, undo, log); iconsApplied = true; }
+                if (iconArchive != null)
+                {
+                    if (CheckIconsDestination(game) != iconsBackupHash) throw ArchiveConflict(SaveIconsArchive);
+                    InstallOwnedBytes(game, SaveIconsArchive, File.ReadAllBytes(iconArchive), SaveIconsSha, undo, log);
+                    iconsApplied = true;
+                }
                 log(options.NodeFix ? L.T("已启用 Severed 能量节点修正（仅节点；保留原价格）。依赖 EnableHackerDLC，也会开放本体黑客装备。") : L.T("能量节点修正已关闭，沿用原版商店判断。"));
                 InstallOwnedText(
                     game, "DS2DAT2.DAT.severed",
@@ -717,9 +726,8 @@ internal static partial class InstallerEngine
             {
                 log(L.T("步骤 3/3：安装汉化（基础游戏 → DLC 译文）..."));
                 chineseApplied = InstallChinese(game, temp, sevenZip, log, undo, options.IgnoreCompatibilityErrors);
-                if (chineseApplied)
-                    dlcLocalized = InstallDlcChinese(game, temp, log, undo, !options.Dlc && !wasManagedDat2,
-                        package != null ? package.PayloadSha256 : previousBaseHash);
+                if (chineseApplied && options.Dlc)
+                    dlcLocalized = InstallDlcChinese(game, temp, log, undo, package.PayloadSha256);
             }
             if (options.Dlc) {
                 InstallOwnedText(game, RuntimeConfig, RuntimeConfiguration(options.NodeFix, options.Chinese && chineseApplied && dlcLocalized), null, undo, log);
@@ -729,6 +737,11 @@ internal static partial class InstallerEngine
                 log(L.T("未选择汉化：DLC 保持原始英文。"));
             string dat0Backup = Path.Combine(game, "DS2DAT0.DAT.ds2oneclick.bak");
             string dat0BackupHash = chineseApplied && File.Exists(dat0Backup) ? Sha256(dat0Backup) : ReadState(game, "dat0_backup_sha256");
+            if (options.Dlc)
+            {
+                VerifiedArchiveBackup(game, EpisodeArchive, episodeBackupHash, null);
+                VerifiedArchiveBackup(game, SaveIconsArchive, iconsBackupHash, null);
+            }
             File.WriteAllText(
                 Path.Combine(game, "DS2SeveredOneClick.install.txt"),
                 "version=10\r\n" +
@@ -736,7 +749,9 @@ internal static partial class InstallerEngine
                 "save_icons_sha256=" + (iconsApplied ? SaveIconsSha : previousIcons ? ReadState(game,"save_icons_sha256") : "") + "\r\n" +
                 "chinese=" + (chineseApplied || previousChinese) + "\r\n" +
                 "dat0_backup_sha256=" + dat0BackupHash + "\r\n" +
-                "dlc_variant=" + (dlcLocalized ? "zh-workbook-v1" : package != null ? package.Variant : InstalledDlcVariant(game)) + "\r\n" +
+                EpisodeBackupKey + "=" + ArchiveBackupRecord(episodeBackupHash, game, EpisodeBackupKey) + "\r\n" +
+                IconsBackupKey + "=" + ArchiveBackupRecord(iconsBackupHash, game, IconsBackupKey) + "\r\n" +
+                "dlc_variant=" + (dlcLocalized ? "zh-workbook-v1" : package != null ? package.Variant : wasManagedDat2 ? InstalledDlcVariant(game) : "none") + "\r\n" +
                 "owns_dat2=" + (options.Dlc || dlcLocalized || wasManagedDat2) + "\r\n" +
                 "dlc=" + (options.Dlc || previousRuntime) + "\r\n" +
                 "owns_dlc_runtime=" + (options.Dlc || previousRuntime) + "\r\n" +
@@ -801,26 +816,24 @@ internal static partial class InstallerEngine
         {
             if (!HasVerifiedDat0Backup(game, dat0Backup))
                 throw new InvalidOperationException(L.T("找不到可验证的 DS2DAT0.DAT 安装前备份，拒绝卸载汉化。"));
-            RestoreOrRemoveOwned(game, "DS2DAT0.DAT", File.Exists(dat0) ? Sha256(dat0) : null, log);
+            RestoreOrRemoveOwned(game, "DS2DAT0.DAT", File.Exists(dat0) ? Sha256(dat0) : null, log,
+                StateValue(game, "dat0_backup_sha256") ?? OriginalDat0Sha);
         }
         else if (ownsChinese && File.Exists(dat0) && !IsDat0BaselineHash(Sha256(dat0)))
         {
             throw new InvalidOperationException(L.T("DS2DAT0.DAT 已被其他工具修改，拒绝覆盖。"));
         }
 
-        string dat2 = Path.Combine(game, "DS2DAT2.DAT");
-        if (ownsDat2 && !File.Exists(dat2) && File.Exists(dat2 + ".ds2oneclick.bak"))
-            RestoreOrRemoveOwned(game, "DS2DAT2.DAT", null, log);
-        else if (ownsDat2 && File.Exists(dat2))
+        if (ownsDat2)
         {
-            string dat2Hash = Sha256(dat2);
-            if (dat2Hash == recordedDat2Hash || (string.IsNullOrEmpty(recordedDat2Hash) && IsKnownDat2Hash(dat2Hash)))
-                RestoreOrRemoveOwned(game, "DS2DAT2.DAT", dat2Hash, log);
-            else throw new InvalidOperationException(L.T("DS2DAT2.DAT 已被其他工具修改，已保留文件及卸载记录。"));
+            string current = CurrentArchiveHash(game, EpisodeArchive);
+            if (current != null && (string.IsNullOrEmpty(recordedDat2Hash) ? !IsKnownDat2Hash(current) : current != recordedDat2Hash))
+                throw new InvalidOperationException(L.T("DS2DAT2.DAT 已被其他工具修改，已保留文件及卸载记录。"));
+            RestoreOrRemoveOwned(game, EpisodeArchive, current, log, EpisodeOriginalHash(game));
         }
         if (OwnsExtras(game)) RestoreOrRemoveOwned(game,ExtrasRelative,ExtrasHashForUninstall(game),log);
         RemoveBugPlugins(game,log);
-        if (OwnsSaveIcons(game)) RestoreOrRemoveOwned(game, SaveIconsArchive, ReadState(game,"save_icons_sha256"), log);
+        if (OwnsSaveIcons(game)) RestoreOrRemoveOwned(game, SaveIconsArchive, ReadState(game,"save_icons_sha256"), log, IconsOriginalHash(game));
         if (ownsRuntime)
         {
             RestoreOrRemoveOwned(game, "DS2DAT2.DAT.severed", MarkerSha, log);
@@ -883,6 +896,7 @@ internal static partial class InstallerEngine
                 problems.Add(L.T("DS2DAT0.DAT 已被其他工具修改，不能确认恢复方式。"));
             owned["DS2DAT0.DAT"] = null;
         }
+        if (dat2) EpisodeOriginalHash(game);
         if (dat2 && File.Exists(Path.Combine(game, "DS2DAT2.DAT")))
         {
             string actual = Sha256(Path.Combine(game, "DS2DAT2.DAT"));
@@ -909,7 +923,11 @@ internal static partial class InstallerEngine
                 if (File.Exists(disabled)) owned[Path.Combine("plugins", name + ".ds2oneclick-disabled")] = null;
             }
         }
-        if (OwnsSaveIcons(game)) { if (!KnownSaveIconsSha(ReadState(game,"save_icons_sha256"))) problems.Add(L.T("存档图标安装记录不受支持，已保留现有文件。")); owned[SaveIconsArchive] = ReadState(game,"save_icons_sha256"); }
+        if (OwnsSaveIcons(game))
+        {
+            CheckIconsDestination(game);
+            owned[SaveIconsArchive] = ReadState(game,"save_icons_sha256");
+        }
         if(OwnsExtras(game)) owned[ExtrasRelative]=ExtrasHashForUninstall(game);
         ValidateBugPlugins(game,owned);
         foreach (var asset in OwnedMarkerAssets(game)) owned[asset.Relative] = asset.Sha256;
@@ -1079,7 +1097,7 @@ internal static partial class InstallerEngine
         else File.Move(staged, target);
     }
 
-    private static void InstallDlc(string game, string archive, string temp, string sevenZip, DlcPackage package, Action<string> log, List<Action> undo, bool keepOriginalBackup, bool fixEnglish)
+    private static void InstallDlc(string game, string archive, string temp, string sevenZip, DlcPackage package, Action<string> log, List<Action> undo, bool keepOriginalBackup, bool fixEnglish, string expectedOriginalHash)
     {
         string root = Path.Combine(temp, "dlc");
         log(L.T("包内版本与协议通过：") + package.Summary);
@@ -1109,6 +1127,7 @@ internal static partial class InstallerEngine
             installedHash = FixedEnglishDat2Sha;
         }
         string target = Path.Combine(game, "DS2DAT2.DAT");
+        if (CheckEpisodeDestination(game) != expectedOriginalHash) throw ArchiveConflict(EpisodeArchive);
         if (File.Exists(target) && Sha256(target) == installedHash)
         {
             if (keepOriginalBackup)
@@ -1127,14 +1146,10 @@ internal static partial class InstallerEngine
         log(L.T("原始英文 DLC 安装完成（SHA-256 ") + installedHash + L.T("）。"));
     }
 
-    private static bool InstallDlcChinese(string game, string temp, Action<string> log, List<Action> undo, bool keepOriginalBackup, string acceptedEnglishHash)
+    private static bool InstallDlcChinese(string game, string temp, Action<string> log, List<Action> undo, string acceptedEnglishHash)
     {
         string dat2 = Path.Combine(game, "DS2DAT2.DAT");
-        if (!File.Exists(dat2))
-        {
-            log(L.T("未发现 DLC，跳过 DLC 汉化；基础游戏汉化已完成。"));
-            return false;
-        }
+        if (!File.Exists(dat2)) throw new IOException(L.T("DLC 数据在安装过程中消失，已停止安装。"));
         string hash = Sha256(dat2);
         if (hash == FixedChineseDat2Sha)
         {
@@ -1171,7 +1186,7 @@ internal static partial class InstallerEngine
             throw new InvalidDataException(L.T("DLC 汉化输出校验失败。"));
         if (expectedRebuilt == ChineseDat2Sha)
             FixStagedContactBeam(rebuilt, FixedChineseDat2Sha);
-        ReplaceDat(dat2, rebuilt, temp, keepOriginalBackup, undo, log);
+        ReplaceDat(dat2, rebuilt, temp, false, undo, log);
         if (Sha256(dat2) != FixedChineseDat2Sha) throw new InvalidDataException(L.T("DLC 汉化落盘校验失败。"));
         log(L.T("DLC 218 条 XLSX 译文安装完成（zh-workbook-v1，6fbd88eb...）。"));
         return true;
@@ -1450,17 +1465,22 @@ internal static partial class InstallerEngine
         }
     }
 
-    private static void RestoreOrRemoveOwned(string game, string relative, string expectedHash, Action<string> log)
+    private static void RestoreOrRemoveOwned(string game, string relative, string expectedHash, Action<string> log, string expectedOriginalHash = null)
     {
         string path = Path.Combine(game, relative);
         string backup = path + ".ds2oneclick.bak";
+        bool hasBackup = File.Exists(backup);
+        if (expectedOriginalHash != null && hasBackup != (expectedOriginalHash.Length > 0))
+            throw new InvalidDataException(relative + L.T(" 的安装前备份缺失、已被改动或无法验证归属。请保留备份和安装记录。"));
+        if (expectedOriginalHash != null && expectedHash == null && File.Exists(path))
+            throw new IOException(relative + L.T(" 在卸载期间发生变化，已保留文件及安装记录。"));
         if (!File.Exists(path) && !File.Exists(backup)) return;
         if (expectedHash != null && File.Exists(path) && Sha256(path) != expectedHash)
             throw new IOException(relative + L.T(" 在卸载期间发生变化，已保留文件及安装记录。"));
-        if (File.Exists(backup))
+        if (hasBackup)
         {
             string restore = path + ".ds2oneclick-restore-" + Guid.NewGuid().ToString("N");
-            string expectedBackup = Sha256(backup);
+            string expectedBackup = expectedOriginalHash ?? Sha256(backup);
             try
             {
                 File.Copy(backup, restore, false);
