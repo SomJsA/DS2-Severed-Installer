@@ -256,8 +256,9 @@ internal static partial class InstallerEngine
                     prepared = true;
                     log(L.T("维护恢复点已校验，开始应用更改。"));
                     try { action(); }
-                    catch
+                    catch (Exception failure)
                     {
+                        var incomplete = new List<string>();
                         foreach (var pair in saved.Reverse())
                         {
                             try
@@ -273,10 +274,13 @@ internal static partial class InstallerEngine
                                     if (Sha256(path) != Sha256(pair.Value)) throw new IOException(pair.Key);
                                 }
                             }
-                            catch (Exception ex) { keep = true; log(L.T("维护回退未完成：") + pair.Key + " — " + ex.Message); }
+                            catch (Exception error) { incomplete.Add(pair.Key + " — " + error.Message); }
                         }
-                        if (keep) log(L.T("请保留维护恢复目录：") + temp);
-                        else log(L.T("已恢复本次更改前的文件和安装记录。"));
+                        keep = incomplete.Count != 0;
+                        if (keep)
+                            throw new IOException(L.T("维护回退未完成：") + string.Join("\r\n", incomplete)
+                                + "\r\n" + L.T("请保留维护恢复目录：") + temp, failure);
+                        try { log(L.T("已恢复本次更改前的文件和安装记录。")); } catch { }
                         throw;
                     }
                 }
@@ -323,7 +327,7 @@ internal static partial class InstallerEngine
             runtime ? RuntimeHashForUninstall(game) : null, StateValue(game, "owns_runtime_config") == "True", MarkerHashForUninstall(game));
     }
 
-    private static void ApplySelectionCore(string gamePath, InstallOptions options, Action<string> log)
+    private static void ApplySelectionCore(string gamePath, InstallOptions options, Action<string> log, Action verify)
     {
         LastInstallNote = "";
         string game = ValidateGame(gamePath);
@@ -340,7 +344,7 @@ internal static partial class InstallerEngine
             current.Options.Chinese == options.Chinese && current.Options.Dlc == options.Dlc && (current.Options.MarkerPatch == options.MarkerPatch || options.Dlc);
         if (same && current.MarkerPresent && !current.ExternalMarker)
         {
-            SaveConfiguration(game, options, log);
+            SaveConfigurationCore(game, options, log, verify);
             return;
         }
         string previousIni = current.HasRecord && !current.ExternalMarker && File.Exists(Path.Combine(game, "MarkerPatch.ini")) ? File.ReadAllText(Path.Combine(game, "MarkerPatch.ini")) : null;
@@ -353,12 +357,19 @@ internal static partial class InstallerEngine
         bool any = options.Chinese || options.Dlc || options.MarkerPatch;
         if (options.Dlc)
         {
-            string archive = string.IsNullOrWhiteSpace(options.DlcArchivePath) ? GameLocations.FindPackage(AppDomain.CurrentDomain.BaseDirectory, game) : options.DlcArchivePath;
+            string archive = FindSelectedDlcPackage(game, options, current.Options.DlcArchivePath);
             if (string.IsNullOrEmpty(archive) || !File.Exists(archive)) throw new FileNotFoundException(L.T("更改或升级 DLC 需要 Severed.marker，请先选择数据包。"));
             // Validate the package contract before changes. InstallDlc verifies the payload within the outer recovery transaction.
-            string verify = Path.Combine(game, ".ds2oneclick-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(verify);
-            try { string seven = Path.Combine(verify, "7z.exe"); ExtractResource("DS2_7Z_EXE", seven); ExtractResource("DS2_7Z_DLL", Path.Combine(verify, "7z.dll")); ReadDlcPackage(archive, verify, seven); }
-            finally { DeleteTemp(verify, game); }
+            string validationDir = Path.Combine(game, ".ds2oneclick-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(validationDir);
+            try
+            {
+                string seven = Path.Combine(validationDir, "7z.exe");
+                ExtractResource("DS2_7Z_EXE", seven);
+                ExtractResource("DS2_7Z_DLL", Path.Combine(validationDir, "7z.dll"));
+                ReadDlcPackage(archive, validationDir, seven);
+            }
+            finally { DeleteTemp(validationDir, game); }
             options.DlcArchivePath = archive;
         }
         var markerConflicts = new Dictionary<string, string>();
@@ -379,7 +390,7 @@ internal static partial class InstallerEngine
         var replacements = markerConflicts.Keys.ToDictionary(name => name, name => name + backupSuffix);
         var importedPaths = options.CustomMarkerPackage == null ? Enumerable.Empty<string>() : options.CustomMarkerPackage.Manifest()
             .SelectMany(a => new[] { a.Relative, a.Relative + ".ds2oneclick.bak" });
-        Transaction(game, ManagedPaths(game).Concat(importedPaths).Concat(replacements.Values), () =>
+        Transaction(game, MutationPaths(game, options.Chinese, options.Dlc).Concat(importedPaths).Concat(replacements.Values), () =>
         {
             CustomMarkerPackage custom = null;
             if (options.MarkerPatch || options.Dlc)
@@ -412,6 +423,7 @@ internal static partial class InstallerEngine
                 if (current.MarkerPresent && !current.MarkerEnabled && (!current.ExternalMarker || replacements.Count != 0) && (options.Dlc || options.MarkerPatch)) SetMarkerEnabledCore(game, false, log);
                 if (options.DeployManager) DeployManagerCore(game, log);
             }
+            verify();
             log(L.T("更改安装已完成。"));
         }, log);
         if (current.ExternalMarker && (options.Dlc || options.MarkerPatch))
@@ -426,6 +438,11 @@ internal static partial class InstallerEngine
 
     public static void SaveConfiguration(string gamePath, InstallOptions options, Action<string> log)
     {
+        SaveConfigurationCore(gamePath, options, log, null);
+    }
+
+    private static void SaveConfigurationCore(string gamePath, InstallOptions options, Action<string> log, Action verify)
+    {
         string game = ValidateGame(gamePath);
         InstalledSelection current = InspectInstallation(game);
         if (!current.HasRecord || StateValue(game, "marker_patch") != "True" || !current.MarkerPresent || current.ExternalMarker)
@@ -437,6 +454,12 @@ internal static partial class InstallerEngine
         if (!current.MarkerIsCurrent && !current.CustomMarker) throw new InvalidOperationException(L.T("请先使用更改安装升级随包 MarkerPatch，再保存新版设置。"));
         Transaction(game, new[] { "MarkerPatch.ini", "DS2SeveredOneClick.install.txt", RuntimeConfig, RuntimeConfig + ".ds2oneclick.bak", ManagerName, ManagerName + ".ds2oneclick.bak", ManagerInfo }.Concat(MarkerAssetPaths(game)).Concat(BugPluginPaths()), () =>
         {
+            if (current.Options.Dlc)
+            {
+                CheckSeveredLanguage(game);
+                CheckEpisodeDestination(game);
+                CheckIconsDestination(game);
+            }
             string ini = Path.Combine(game, "MarkerPatch.ini");
             if (!File.Exists(ini)) throw new FileNotFoundException(L.T("MarkerPatch.ini 缺失，请使用更改安装修复。"));
             File.WriteAllText(ini, ConfigureMarkerPatchTemplate(File.ReadAllText(ini), options, current.CustomMarker), Encoding.UTF8);
@@ -451,6 +474,7 @@ internal static partial class InstallerEngine
             if (options.MarkerPatch && !current.CustomMarker) InstallMarkerAssets(game, new List<Action>(), log);
             WriteConfigurationState(game, options);
             if (options.DeployManager) DeployManagerCore(game, log);
+            if (verify != null) verify();
             log(L.T("设置已保存，重新启动游戏后生效；没有改写 DAT。"));
         }, log);
     }
@@ -511,7 +535,7 @@ internal static partial class InstallerEngine
             log(L.T("已清理可确认的历史卸载残留。")); return;
         }
         PreflightManaged(game);
-        Transaction(game, ManagedPaths(game), () => UninstallCore(game, log), log);
+        Transaction(game, MutationPaths(game, false, false), () => UninstallCore(game, log), log);
         if (File.Exists(Path.Combine(game, ManagerName))) log(L.T("补丁已卸载；根目录管理器保留，可关闭程序后手动删除。"));
     }
 

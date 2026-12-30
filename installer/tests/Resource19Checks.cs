@@ -10,7 +10,7 @@ class Resource19Checks {
   Check(Hash(icon)=="adc7195c9a32a14fa8087f07d870d271e14aa039ba947db141d17fdebcaaf1b6","managed reconstruction matches independent combined archive exactly");
   File.Copy(icon,Path.Combine(g,"DS2DAT3.DAT"));Call("ValidateTitleFontSource",g);Check(true,"combined icon resource remains compatible with title font validation");
   var undo=new List<Action>();Check((bool)Call("InstallChinese",g,temp,a[2],log,undo,false),"real localization pipeline completes in isolated original DAT0");
-  Check(Hash(Path.Combine(g,"DS2DAT0.DAT"))=="1e2363ed8613f910ca4bb0345d5a5eb3157fad5f51f935c53661bda9a803d803","complete rebuilt Chinese DAT0 matches independent full-file SHA256");
+  Check(Hash(Path.Combine(g,"DS2DAT0.DAT"))=="21559587edb6c1684ed2c2c127a8942bf398a80c12e7bc1cb68213b54c4dacd7","complete rebuilt Chinese DAT0 matches independent full-file SHA256");
   Check(Hash(Path.Combine(g,"DS2DAT0.DAT.ds2oneclick.bak"))=="fd7d1bdbb5ec6b92324cd877465a029942c78396468695b4551068f4c3562e23","original DAT0 backup verified intact");
   for(int i=undo.Count-1;i>=0;i--)undo[i]();Check(Hash(Path.Combine(g,"DS2DAT0.DAT"))=="fd7d1bdbb5ec6b92324cd877465a029942c78396468695b4551068f4c3562e23","failed later step can restore exact original DAT0");
   Console.WriteLine("ALL RELEASE RESOURCE CHECKS PASSED "+n);return 0;

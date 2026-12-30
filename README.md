@@ -1,6 +1,6 @@
 # DS2 Severed Installer
 
-当前版本：**2026.11.28.26** · [下载 / Releases](https://github.com/SomJsA/DS2-Severed-Installer/releases/tag/v2026.11.28.26)
+[最新发布 / Latest release](https://github.com/SomJsA/DS2-Severed-Installer/releases/latest)
 
 死亡空间贴吧汉化组移植&汉化。支持 Steam / EA，安装器界面支持简体中文 / English。
 
@@ -8,7 +8,7 @@
 
 2026.11.26.22 已修复高缩放和低分辨率下安装按钮被裁掉的问题。空间足够时保留大图，高缩放或小屏时自动切为小图标或文字卡片，再按比例缩放；常见小屏无须滚动，极小窗口保留滚动兜底，安装按钮保持可见。布局工作区检查覆盖 1080P 150%／200%、1280×720、1024×768、800×600 等空间，详见本版验收范围。
 
-- 可分别选择简体中文汉化、Severed DLC、MarkerPatch。安装顺序为 MarkerPatch → 原始英文 DLC → 所选汉化。只装 DLC 时保留英文／启动器语言。
+- 可分别选择简体中文汉化、Severed DLC、MarkerPatch。安装顺序为 MarkerPatch → 原始英文 DLC → 所选汉化。只装英文 DLC 时保留本体语言设置。
 - 标题使用 MStiffHei，剧情使用 Swei Shear Sans CJK SC Regular。移除 22 处短操作提示的内部空格，覆盖「确定、返回、确认、继续、取消、选择、启动」等提示。
 - 保留原 DLC 核心 `SeveredPC.asi`，随包更新至官方 MarkerPatch 3.3.1。能量节点、存档显示和矿区初始化继续使用独立 ASI。
 - 在受支持的英文和汉化 DLC 数据中修正聚能枪站立蓄力动作。中国玩家社区在 Steam 实测确认了蓄力姿势和远处命中。
@@ -23,7 +23,9 @@
 
 DLC 存档需要 DLC 及运行组件；停用、卸载或回到原版后，请重新启用 DLC 再读取这些存档。请用新版安装器执行升级或更改安装，保留原始备份和自定义配置。
 
-本版验证见 [2026.11.28.26 验收范围](installer/VALIDATION-2026.11.28.26.md)。聚能枪等实机验证见 [2026.11.26.25 验收范围](installer/VALIDATION-2026.11.26.25.md)。
+新版加强与 DS2PC2ARM 的配合，并为 Severed 的其他语言本地化做准备。[2026.12.30.31 验收范围](installer/VALIDATION-2026.12.30.31.md) · [DS2PC2ARM](https://github.com/SomJsA/DeadSpace2-PC2ARM64)
+
+聚能枪等局内验证见 [2026.11.26.25 验收范围](installer/VALIDATION-2026.11.26.25.md)。
 
 ### 如何获得 [Severed.marker](https://mega.nz/file/syYigRDJ#jcF6C03qP9rzYCMkRP278FNWK2PnV4S6rJQRIX6WKVM)
 
@@ -35,7 +37,9 @@ DLC 存档需要 DLC 及运行组件；停用、卸载或回到原版后，请�
 
 The installer bundles MarkerPatch 3.3.1. Use **Custom** on its card to import a release-format ZIP or restore the bundled build. Recognized Tieba β0.1 and β0.11 installations can be upgraded in place. Update notices show a short summary and link to the full release notes.
 
-A bilingual installer for Steam and EA: Simplified Chinese localization, original Severed DLC and MarkerPatch. DLC-only installations retain English/launcher language. Reuse the existing `Severed.marker`.
+A bilingual installer for Steam and EA with optional Simplified Chinese localization, original English Severed DLC, and MarkerPatch. An English DLC installation leaves the base-game language settings in place. Reuse the existing `Severed.marker`.
+
+The latest version improves compatibility with DS2PC2ARM and lays the groundwork for more Severed localizations. [Validation for 2026.12.30.31](installer/VALIDATION-2026.12.30.31.md) · [DS2PC2ARM](https://github.com/SomJsA/DeadSpace2-PC2ARM64)
 
 ### How to get `Severed.marker`
 

@@ -673,5 +673,21 @@
   "请选择你的游玩语言。确认后，DLC 会重新安装到原本的英语槽，以确保英文游玩。取消将保持原文件不变。": "Choose your play language. After confirmation, the DLC will be installed into the original English slot for English gameplay. Cancel leaves the original files unchanged.",
   "确认 DLC 游玩语言": "Confirm DLC play language",
   "当前随包 Severed 数据只有英文版本。若你需要其他语言适配，可以联系发布者并提供对应的语言数据或语言包。": "The bundled Severed data is currently English-only. For another language adaptation, contact the publisher and provide the corresponding language data or language package.",
-  "遇到安装或运行问题，请反馈诊断日志，也可以先退回上一版。语言适配问题请携带原版语言数据或语言包联系发布者。": "If installation or runtime problems occur, report the diagnostic log or return to the previous version. For language adaptation issues, contact the publisher with the original language data or language package."
+  "遇到安装或运行问题，请反馈诊断日志，也可以先退回上一版。语言适配问题请携带原版语言数据或语言包联系发布者。": "If installation or runtime problems occur, report the diagnostic log or return to the previous version. For language adaptation issues, contact the publisher with the original language data or language package.",
+  "文字": "Text",
+  "语音": "Voice",
+  "未识别本体语言": "Base-game languages unverified",
+  "未识别": "Unverified",
+  "开场影片样本": "Opening video samples",
+  "英文 DLC": "English DLC",
+  "本次安装英文 Severed，使用 DS2DAT2.DAT，存档图标使用 DS2DAT3.DAT。安装器保留本体的语言设置，发现同名的其他语言归档时会停止安装。": "The English Severed package uses DS2DAT2.DAT. Save icons use DS2DAT3.DAT. Base-game language settings are preserved. An unrelated language archive at either destination stops the installation.",
+  "其他语言适配可携带语言数据或语言包联系发布者。是否继续安装英文 DLC？": "Contact the publisher with language data or a language pack to request another language. Continue with the English DLC?",
+  "本体语言表含有俄语资源。此组合尚未验证，已停止安装 Severed。": "The base-game language table lists Russian. This combination is unverified. Severed installation has stopped.",
+  "语言资源冲突": "Language data conflict",
+  " 的位置已被目录占用。请保留现有文件并检查游戏目录。": " is occupied by a directory. Preserve the current files and check the game directory.",
+  " 的安装前备份缺失、已被改动或无法验证归属。请保留备份和安装记录。": " has a missing, changed, or unverified original backup. Keep the backup and installation record.",
+  " 属于其他语言包或模组，或与安装记录不符。为保留原数据，已停止安装 Severed。": " belongs to another language pack or mod, or differs from the installation record. Severed installation has stopped to preserve the original data.",
+  "DLC 数据在安装过程中消失，已停止安装。": "DLC data disappeared during installation. The operation has stopped.",
+  "遇到问题可提交诊断报告。需要降级时，先用当前安装器卸载并确认还原，再使用旧版。语言适配可携带原版语言数据或语言包联系发布者。": "Submit the diagnostic report if a problem occurs. Before downgrading, uninstall with the current installer and verify that it restored the original files. Contact the publisher with original language data or a language pack for language adaptation.",
+  "升级和卸载核对 Severed 档案与原始备份。语言提示读取本体实际语言表。": "Upgrade and uninstall verify Severed archives and original backups. Language notices read the base-game language table."
 }
