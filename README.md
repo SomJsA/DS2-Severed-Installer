@@ -23,7 +23,9 @@
 
 DLC 存档需要 DLC 及运行组件；停用、卸载或回到原版后，请重新启用 DLC 再读取这些存档。请用新版安装器执行升级或更改安装，保留原始备份和自定义配置。
 
-本版验证见 [2026.11.28.26 验收范围](installer/VALIDATION-2026.11.28.26.md)。聚能枪等实机验证见 [2026.11.26.25 验收范围](installer/VALIDATION-2026.11.26.25.md)。
+新版加强与 DS2PC2ARM 的配合，并为 Severed 的其他语言本地化做准备。[2026.12.30.31 验收范围](installer/VALIDATION-2026.12.30.31.md) · [DS2PC2ARM](https://github.com/SomJsA/DeadSpace2-PC2ARM64)
+
+聚能枪等局内验证见 [2026.11.26.25 验收范围](installer/VALIDATION-2026.11.26.25.md)。
 
 ### 如何获得 [Severed.marker](https://mega.nz/file/syYigRDJ#jcF6C03qP9rzYCMkRP278FNWK2PnV4S6rJQRIX6WKVM)
 
@@ -36,6 +38,8 @@ DLC 存档需要 DLC 及运行组件；停用、卸载或回到原版后，请�
 The installer bundles MarkerPatch 3.3.1. Use **Custom** on its card to import a release-format ZIP or restore the bundled build. Recognized Tieba β0.1 and β0.11 installations can be upgraded in place. Update notices show a short summary and link to the full release notes.
 
 A bilingual installer for Steam and EA with optional Simplified Chinese localization, original English Severed DLC, and MarkerPatch. An English DLC installation leaves the base-game language settings in place. Reuse the existing `Severed.marker`.
+
+The latest version improves compatibility with DS2PC2ARM and lays the groundwork for more Severed localizations. [Validation for 2026.12.30.31](installer/VALIDATION-2026.12.30.31.md) · [DS2PC2ARM](https://github.com/SomJsA/DeadSpace2-PC2ARM64)
 
 ### How to get `Severed.marker`
 
