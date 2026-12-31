@@ -23,7 +23,7 @@
 
 DLC 存档需要 DLC 及运行组件；停用、卸载或回到原版后，请重新启用 DLC 再读取这些存档。请用新版安装器执行升级或更改安装，保留原始备份和自定义配置。
 
-新版加强与 DS2PC2ARM 的配合，并为 Severed 的其他语言本地化做准备。[2026.12.30.31 验收范围](installer/VALIDATION-2026.12.30.31.md) · [DS2PC2ARM](https://github.com/SomJsA/DeadSpace2-PC2ARM64)
+2027.0.1 和 DS2ARM 同步修复汉化弹窗闪退，恢复稳定的简体中文确认弹窗。[2027.0.1 验收范围](installer/VALIDATION-2027.0.1.md) · [DS2ARM R1.2.0](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.0)
 
 聚能枪等局内验证见 [2026.11.26.25 验收范围](installer/VALIDATION-2026.11.26.25.md)。
 
@@ -39,7 +39,7 @@ The installer bundles MarkerPatch 3.3.1. Use **Custom** on its card to import a 
 
 A bilingual installer for Steam and EA with optional Simplified Chinese localization, original English Severed DLC, and MarkerPatch. An English DLC installation leaves the base-game language settings in place. Reuse the existing `Severed.marker`.
 
-The latest version improves compatibility with DS2PC2ARM and lays the groundwork for more Severed localizations. [Validation for 2026.12.30.31](installer/VALIDATION-2026.12.30.31.md) · [DS2PC2ARM](https://github.com/SomJsA/DeadSpace2-PC2ARM64)
+2027.0.1 fixes the Simplified Chinese confirmation-dialog crash in sync with DS2ARM. [Validation for 2027.0.1](installer/VALIDATION-2027.0.1.md) · [DS2ARM R1.2.0](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.0)
 
 ### How to get `Severed.marker`
 
