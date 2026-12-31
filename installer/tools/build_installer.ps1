@@ -51,7 +51,7 @@ Assert-Hash (Join-Path $SaveIconsDir 'SaveIcons.toc.bin') 'bb86263f00028a0f54523
 Assert-Hash (Join-Path $SaveIconsDir 'NativeSaveIcons.tail.bin') '847c35a2053387e5057e78629139148194ffb3430ec2c528cd33abff0c177385' 195320
 Assert-Hash (Join-Path $SaveIconsDir 'NativeSaveIcons.toc.bin') 'e31493cf6b8fa0ecb99212ea8f9decb801847f688d33e0f91eeb38ae5efdddc3' 32768
 Assert-Hash $MarkerAssets 'f3f14bcafaa4f327bd2251af7486d1b70aa315e42670ee4e34a867693ae1face' 1261454
-Assert-Hash $ChineseAssets '6ce4856c104edff49644ebc8cd17e9cb69e197765fa9d7c7ec7f290ed5067b74' 21705000
+Assert-Hash $ChineseAssets '264070f7992265d4ec801fa06adc62f790eab534baa0cf8f025520efd9cbb6b1' 21703669
 
 
 $outputDir = Split-Path -Parent $OutputExe

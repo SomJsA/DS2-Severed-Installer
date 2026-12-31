@@ -541,13 +541,13 @@ internal static partial class InstallerEngine
     private const string OriginalDat0Sha =
         "fd7d1bdbb5ec6b92324cd877465a029942c78396468695b4551068f4c3562e23";
     private const string PatchedDat0Sha =
-        "21559587edb6c1684ed2c2c127a8942bf398a80c12e7bc1cb68213b54c4dacd7";
+        "3442897e7743c031b0bcc02c7b3ec18d89d46cefaa83fb11e7d3e4332a531af8";
     private const string OriginalDat2Sha =
         "81a145da647660d34a6fcb15ea3a8709c74855cf1beef23fc668a3ae42eb6ea0";
     private const string ChineseDat2Sha =
         "964725c2a6f93f6e46d5047ae4a27e99f685e7dd4c7660de4c59c65e69669a5b";
     private const string ChineseAssetsSha =
-        "6ce4856c104edff49644ebc8cd17e9cb69e197765fa9d7c7ec7f290ed5067b74";
+        "264070f7992265d4ec801fa06adc62f790eab534baa0cf8f025520efd9cbb6b1";
     private const string MarkerDllSha =
         "d37df6d429c6c1671d93b1b84c03c2eb516957de735ee3abb4d3d93200b34745";
     private const string PreviousMarkerDllSha = "30af0b5ccf50a34d9303d99c04d899c6f6368e522f509ca9d077586542622b55";
@@ -565,7 +565,7 @@ internal static partial class InstallerEngine
     private static readonly string RuntimeConfig = Path.Combine("plugins", "SeveredRuntimeFixes.ini");
     private const string MarkerSha =
         "becb3529597bb84d8eb216a5d4ded7efd0191ea4493a24e7ec956078947de097";
-    private const long ChineseAssetsBytes = 21705000;
+    private const long ChineseAssetsBytes = 21703669;
     private const long ChineseDat2Bytes = 3187759104;
     private const long PatchedDat0Bytes = 2200768512;
     private const int BigArchiveAlign = 0x800;
@@ -977,7 +977,7 @@ internal static partial class InstallerEngine
         string text = Path.Combine(root, "D22D5B5A.str");
         string titleUi = Path.Combine(root, "Frontend.title.str");
         string titleToc = Path.Combine(root, "Frontend.title.toc");
-        if(Sha256(titleUi)!="4327033c643c551b9a0850792c3137e0090b414d8615c3e148222906b1999cdd" ||
+        if(Sha256(titleUi)!="009e420c33771ff3694c22b0f0317a30c0f46472452b2adc50a9e9c87252442c" ||
            Sha256(titleToc)!="29a17fc868d38d198aecdaf7759bca847dc967b822a7a564491f633a77023db2")
             throw new InvalidDataException(L.T("内置标题字体界面资源校验失败。"));
         if (Sha256(font) != "d5c09c975a48fa130dfab5fb3c7e49a8591c45dce5a188f13b585adf36743c78" ||
